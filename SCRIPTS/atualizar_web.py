@@ -35,6 +35,8 @@ HEADERS = {
     "PENDENCIAS": ["ID_PENDENCIA", "COMPETENCIA", "VERSAO", "ARQUIVO", "PAGINA", "TRECHO_ORIGINAL", "CAMPO_AFETADO", "MOTIVO", "SUGESTAO_DE_REVISAO", "STATUS_REVISAO"],
 }
 KNOWN_URLS = (
+    # Escala oficial de dezembro publicada pela CPPR.
+    "https://assets.marinha.mil.br/cppr/sites/www.marinha.mil.br.cppr/files/EscalaDeRodizio_ZP17_12-2026_0.pdf",
     # Publicado pela CPPR em 02/11/2026; link oficial de novembro.
     "https://assets.marinha.mil.br/cppr/sites/www.marinha.mil.br.cppr/files/EscalaDeRodizio_ZP17_11-2026.pdf",
     # Links conferidos na pagina oficial em 29/10/2026.
@@ -215,7 +217,7 @@ def probe_official_names(found):
     for year, month in periods:
         if year != TARGET_YEAR:
             continue
-        names = [f"EscalaDeRodizio_ZP17_{month}-{year}.pdf"]
+        names = [f"EscalaDeRodizio_ZP17_{month}-{year}.pdf", f"EscalaDeRodizio_ZP17_{month}-{year}_0.pdf", f"EscalaDeRodizio_ZP17_{month}-{year}_1.pdf"]
         for alt in range(1, 11):
             names.extend((
                 f"EscalaDeRodizio_ZP17_{month}-{year} - ALT_{alt}.pdf",
