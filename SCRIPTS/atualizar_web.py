@@ -183,7 +183,8 @@ def discover():
         parser = Links()
         try:
             parser.feed(fetch(page).decode("utf-8", errors="replace"))
-        except (HTTPError, URLError, TimeoutError):
+        except (HTTPError, URLError, TimeoutError) as exc:
+            print(f"DIAGNOSTICO pagina {page}: {type(exc).__name__}: {exc}", flush=True)
             # O servidor de arquivos também disponibiliza as páginas oficiais.
             try:
                 parser.feed(fetch(page.replace("www.marinha", "assets.marinha")).decode("utf-8", errors="replace"))
@@ -232,7 +233,9 @@ def probe_official_names(found):
                 continue
             try:
                 data = fetch(url)
-            except (HTTPError, URLError, TimeoutError):
+            except (HTTPError, URLError, TimeoutError) as exc:
+                if month >= 12:
+                    print(f"DIAGNOSTICO sonda {name}: {type(exc).__name__}: {exc}", flush=True)
                 continue
             if data.startswith(b"%PDF"):
                 add_candidate(found, {"year": key_item[0], "month": key_item[1], "version": key_item[2], "url": url, "label": "PDF oficial localizado por verificacao mensal"})
