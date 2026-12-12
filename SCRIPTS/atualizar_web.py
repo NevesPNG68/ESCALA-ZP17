@@ -334,6 +334,7 @@ def main():
             path.write_bytes(data)
             publication = extract_publication(path, candidate["month"], candidate["version"], candidate["url"], checked_at, candidate["year"])
             if not publication["registros"] or publication["pendencias"]:
+                print("DIAGNOSTICO", filename, "paginas=", publication["paginas"], "registros=", len(publication["registros"]), json.dumps(publication["pendencias"], ensure_ascii=False)[:3000], flush=True)
                 raise RuntimeError(f"Extracao incompleta: {filename}; base anterior preservada")
             publication["meta"] = {"hash": hashlib.sha256(data).hexdigest(), "size": len(data)}
             publications.append(publication)
