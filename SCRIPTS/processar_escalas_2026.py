@@ -50,7 +50,7 @@ def extract_publication(path: Path, month: int, version: str, source_url: str, i
                 date = f"{year}-{month:02d}-{day:02d}"
                 for order, row in enumerate(table[1:], start=1):
                     raw = (row[col] or "").strip().replace("\n", " ") if col < len(row) else ""
-                    if not raw: continue
+                    if not raw or re.fullmatch(r"[-\u2010-\u2015\s]+", raw): continue  # "---" = posicao vazia na escala
                     codes = re.findall(r"[A-Z]{3}", raw.upper())
                     if not codes:
                         pending.append({"pagina":page_no,"trecho_original":raw,"campo_afetado":"TRIGRAMA","motivo":"Celula sem trigrama reconhecivel","sugestao_de_revisao":"Conferir visualmente"})
