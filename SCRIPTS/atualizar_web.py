@@ -235,9 +235,7 @@ def probe_official_names(found):
                 continue
             try:
                 data = fetch(url)
-            except (HTTPError, URLError, TimeoutError) as exc:
-                if month >= 12:
-                    print(f"DIAGNOSTICO sonda {name}: {type(exc).__name__}: {exc}", flush=True)
+            except (HTTPError, URLError, TimeoutError):
                 continue
             if data.startswith(b"%PDF"):
                 add_candidate(found, {"year": key_item[0], "month": key_item[1], "version": key_item[2], "url": url, "label": "PDF oficial localizado por verificacao mensal"})
@@ -315,6 +313,27 @@ def write_parts(path):
         (target / f"part-{index:03d}.txt").write_text(chunk, encoding="ascii")
 
 
+def dedupe_publications(publications):
+    """A CPPR pode servir o mesmo documento em mais de uma URL (ex.: _0.pdf).
+    Mesmo conteudo (hash) -> mantem uma; versao igual com conteudo diferente -> mantem a de
+    publicacao mais recente e avisa."""
+    chosen = {}
+    for item in publications:
+        key = (item["competencia"], item["versao"])
+        current = chosen.get(key)
+        if current is None:
+            chosen[key] = item
+            continue
+        if current["meta"]["hash"] == item["meta"]["hash"]:
+            print(f"AVISO: {item['arquivo']} e copia identica de {current['arquivo']}; ignorada", flush=True)
+            continue
+        print(f"AVISO: {key} com conteudos diferentes ({current['arquivo']} x {item['arquivo']}); mantida a publicacao mais recente", flush=True)
+        if (item["data_publicacao"] or "") >= (current["data_publicacao"] or ""):
+            chosen[key] = item
+    order = {id(item): index for index, item in enumerate(publications)}
+    return sorted(chosen.values(), key=lambda item: order[id(item)])
+
+
 def main():
     checked_at = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
     source_confirmed = True
@@ -343,6 +362,7 @@ def main():
                 raise RuntimeError(f"Extracao incompleta: {filename}; base anterior preservada")
             publication["meta"] = {"hash": hashlib.sha256(data).hexdigest(), "size": len(data)}
             publications.append(publication)
+    publications = dedupe_publications(publications)
     if not any(item["registros"] for item in publications):
         raise RuntimeError("Os PDFs foram encontrados, mas nenhum registro seguro foi extraido")
     tables = rows_and_changes(publications, checked_at)

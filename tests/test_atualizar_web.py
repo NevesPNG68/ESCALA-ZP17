@@ -32,5 +32,15 @@ class DiscoveryTests(unittest.TestCase):
         with patch.object(updater, 'fetch', return_value=html), patch.object(updater, 'existing_candidates', return_value=[]), patch.object(updater, 'probe_official_names'):
             self.assertTrue(any(c['month'] == 10 and c['version'] == 'ALT-02' for c in updater.discover()))
 
+    def test_same_document_on_two_urls_is_kept_once(self):
+        a = dict(competencia='2026-12', versao='ORIGINAL', arquivo='a.pdf', data_publicacao='2026-11-26 16:04', meta={'hash': 'x'})
+        b = dict(competencia='2026-12', versao='ORIGINAL', arquivo='a_0.pdf', data_publicacao='2026-11-26 16:04', meta={'hash': 'x'})
+        self.assertEqual(updater.dedupe_publications([a, b]), [a])
+
+    def test_same_version_different_content_keeps_latest(self):
+        a = dict(competencia='2026-12', versao='ORIGINAL', arquivo='a.pdf', data_publicacao='2026-11-26 16:04', meta={'hash': 'x'})
+        b = dict(competencia='2026-12', versao='ORIGINAL', arquivo='b.pdf', data_publicacao='2026-12-01 10:00', meta={'hash': 'y'})
+        self.assertEqual(updater.dedupe_publications([a, b]), [b])
+
 if __name__ == '__main__':
     unittest.main()
